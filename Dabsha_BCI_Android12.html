@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b5d">
+<title>Dabsha BCI - لوحة التواصل</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#142536;background:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;padding:18px;max-width:760px;margin-inline:auto}
+header{background:#123b5d;color:white;padding:22px;border-radius:18px;text-align:center}
+h1{margin:0 0 6px;font-size:28px}.sub{opacity:.88;font-size:14px}
+.notice{margin:14px 0;padding:12px;border-radius:12px;background:#fff4d6;color:#684b00;font-size:14px;line-height:1.6}
+h2{font-size:18px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{font:inherit;border:0;border-radius:13px;padding:16px 10px;min-height:62px;background:#fff;color:#123b5d;box-shadow:0 1px 5px #0001;font-weight:650}
+button:focus{outline:3px solid #4d9bd6;outline-offset:2px}
+button.selected{background:#dceefa;border:2px solid #2878ae}
+.primary{background:#176b9e;color:#fff;width:100%;margin-top:14px}
+.secondary{background:#e6edf3;width:100%;margin-top:9px}
+#chosen{background:#fff;border-radius:14px;padding:18px;margin-top:16px;text-align:center;min-height:74px;font-size:22px;font-weight:700}
+small{display:block;color:#536574;line-height:1.6;margin-top:16px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Dabsha BCI</h1>
+<div class="sub">لوحة التواصل العربية — الإصدار التجريبي الأول</div>
+</header>
+<div class="notice"><b>تنبيه:</b> هذه لوحة تجريبية يختار منها المرافق الرسالة. ليست قارئ أفكار ولا تستقبل EEG أو اختيارات الشخص من الدماغ.</div>
+<h2>اختر رسالة للتجربة الصوتية</h2>
+<div class="grid" id="messages"></div>
+<div id="chosen" aria-live="polite">اختر رسالة من الأزرار</div>
+<button class="primary" id="speak">🔊 انطق الرسالة</button>
+<button class="secondary" id="stop">إيقاف الصوت</button>
+<small>يعمل النطق عبر خدمة تحويل النص إلى كلام المتاحة في متصفح الهاتف. إذا لم يصدر صوت، تحقق من إعدادات تحويل النص إلى كلام واللغة العربية في Android.</small>
+<script>
+const messages = [
+"أحتاج إلى مساعدة","أريد الطبيب","أشعر بالألم","أريد الماء",
+"أريد الطعام","أريد تغيير وضعي","أنا مرتاح","أريد التواصل"
+];
+let selected = "";
+const grid = document.getElementById("messages");
+const chosen = document.getElementById("chosen");
+messages.forEach((message) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = message;
+  button.addEventListener("click", () => {
+    selected = message;
+    chosen.textContent = selected;
+    [...grid.children].forEach(b => b.classList.toggle("selected", b === button));
+  });
+  grid.appendChild(button);
+});
+document.getElementById("speak").addEventListener("click", () => {
+  if (!selected) { chosen.textContent = "اختر رسالة أولاً"; return; }
+  if (!("speechSynthesis" in window)) {
+    chosen.textContent = "المتصفح لا يدعم النطق؛ جرّب Chrome أو متصفحاً حديثاً.";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(selected);
+  utterance.lang = "ar";
+  utterance.rate = 0.9;
+  window.speechSynthesis.speak(utterance);
+});
+document.getElementById("stop").addEventListener("click", () => {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+</script>
+</body>
+</html>

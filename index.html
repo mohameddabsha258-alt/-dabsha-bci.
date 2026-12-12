@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Dabsha BCI</title>
+<style>
+:root{color-scheme:dark;--bg:#101a1a;--panel:#1b2a29;--accent:#38b88a;--text:#f4f7f5;--muted:#b9c8c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Arabic",sans-serif}
+main{max-width:620px;margin:auto;padding:22px 16px 36px}
+header{text-align:center;padding:14px 0 22px}h1{font-size:30px;margin:0 0 6px}header p{color:var(--muted);margin:0}
+.notice{background:#3b3020;border:1px solid #80632e;color:#ffe8b8;padding:12px;border-radius:12px;line-height:1.6;margin-bottom:18px}
+h2{font-size:18px;margin:20px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{min-height:76px;border:1px solid #38504b;background:var(--panel);color:var(--text);border-radius:14px;font-size:18px;padding:12px;font-weight:650}
+.msg[aria-pressed=true]{border:2px solid var(--accent);background:#203d34}
+.current{background:var(--panel);border-radius:14px;padding:16px;margin-top:16px}
+.current small{color:var(--muted)}#chosen{font-size:22px;font-weight:700;margin-top:8px;min-height:34px}
+.actions{display:flex;gap:10px;margin-top:12px}.actions button{flex:1;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700}
+#speak{background:var(--accent);color:#08251b}#stop{background:#344341;color:white}
+footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:22px}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.msg{min-height:62px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Dabsha BCI</h1><p>لوحة تواصل ونطق باللغة العربية</p></header>
+<div class="notice"><strong>تنبيه مهم:</strong> هذه نسخة تجريبية للنطق. الرسالة المختارة يحددها المستخدم أو المرافق يدوياً؛ التطبيق لا يقرأ الأفكار ولا يستقبل إشارات EEG.</div>
+<h2>اختر رسالة</h2>
+<section class="grid" id="messages" aria-label="الرسائل"></section>
+<section class="current" aria-live="polite">
+<small>الرسالة المحددة</small><div id="chosen">أحتاج إلى مساعدة</div>
+<div class="actions">
+<button id="speak" type="button">🔊 انطق الرسالة</button>
+<button id="stop" type="button">إيقاف الصوت</button>
+</div>
+</section>
+<footer>يعمل النطق حسب دعم متصفح الهاتف للأصوات العربية. لا تستخدم هذه النسخة وحدها لاتخاذ قرارات طبية أو لمعرفة احتياجات المريض. يجب تأكيد أي اختيار من الشخص بوسيلة تواصل موثوقة وتحت إشراف الفريق الطبي.</footer>
+</main>
+<script>
+const items=["أحتاج إلى مساعدة","أريد الطبيب","أشعر بالألم","أريد الماء","أريد الطعام","أريد تغيير وضعي","أنا مرتاح","أريد التواصل"];
+let selected=items[0];
+const list=document.getElementById("messages"), chosen=document.getElementById("chosen");
+items.forEach((item,i)=>{const b=document.createElement("button");b.className="msg";b.type="button";b.textContent=item;b.setAttribute("aria-pressed",i===0?"true":"false");b.addEventListener("click",()=>{selected=item;chosen.textContent=item;[...list.children].forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));});list.appendChild(b);});
+document.getElementById("speak").addEventListener("click",()=>{if(!("speechSynthesis" in window)){alert("متصفحك لا يدعم النطق الصوتي.");return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(selected);u.lang="ar-EG";u.rate=.9;speechSynthesis.speak(u);});
+document.getElementById("stop").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script>
+</body>
+</html>
